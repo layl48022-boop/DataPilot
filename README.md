@@ -1,6 +1,6 @@
 # DataPilot
 
-[MIT 许可证](LICENSE)
+[English](README.en.md) · [MIT 许可证](LICENSE)
 
 ## 项目简介
 
@@ -43,6 +43,8 @@ python -m pip install -r requirements.txt
 
 ## 效果展示
 
+### 基础订单查询
+
 合成订单示例先按订单汇总已结算支付，再关联订单表。六个完整周共计 **96 笔履约订单**，实付 **1,908.75 美元**。
 
 ![每周履约订单折线图，首周 12 笔，末周 22 笔](examples/sample/trend.png)
@@ -56,6 +58,22 @@ python examples/demo.py --html
 ```
 
 结果写入 `runs/demo/`。在本地浏览器打开 `runs/demo/report.html` 查看图表。重复运行时请通过 `--output` 指定新的输出目录。若只需生成原始示例数据供 Codex 分析，运行 `python examples/demo.py --data-only --output runs/try`，然后使用 `runs/try/data/` 下的两个 CSV 文件。
+
+### GMV 下滑分析
+
+案例使用 2025 年 4–6 月的合成电商订单。6 月 GMV 环比下降 24.4%。分析先定位跌幅最大的月份，再拆分订单量、客单价及各品类的贡献。
+
+在已安装 DataPilot 和 Python 依赖的工作区放入 [orders.csv](examples/gmv-decline/orders.csv) 和[字段说明](examples/gmv-decline/DATA.md)。以下是同一 Codex 会话中实际发送的三条消息。
+
+> $datapilot 帮我看一下 orders.csv 里 4–6 月的经营表现，看看有没有值得追查的变化。
+
+> 拆一下这次 GMV 下降，看看是订单少了还是客单价低了，哪些品类拖累最大？
+
+> 请把这次分析整理成一份简短的 Markdown 报告，配两张图。
+
+![6 月 GMV 变化的品类贡献，电子主要受支付单量影响，家居主要受客单价影响](examples/gmv-decline/report/category-contribution.png)
+
+[完整报告](examples/gmv-decline/report/gmv-report.md) · [实际对话与复算方法](examples/gmv-decline/conversation.md)
 
 ## 项目结构
 
