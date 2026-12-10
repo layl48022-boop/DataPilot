@@ -1,43 +1,76 @@
 # DataPilot
 
-我是应用统计专业的研究生。做分析时，我经常得先弄清一行代表什么，把业务问题写成查询，再检查结果有没有算错。我做了 DataPilot，想把这些经验放进一个自己也愿意日常使用的 Codex Skill。
-
-## 用自己的数据试一试
-
-克隆或下载这个仓库，在 Codex 中打开项目目录。新建会话，输入 `$datapilot` 和你的问题。提供 Codex 能读取的文件路径或附件即可。
-
-> $datapilot 用 orders.csv 和 payments.csv 看一下，2025 年 3 月 3 日到 4 月 13 日每周有多少笔履约订单，实付金额是多少？只统计已履约订单和已结算的支付。先给数字和口径。
-
-你可以接着问“订单变化主要来自哪个地区”，也可以直接请它看得深入一些，或加一张图和一份简短报告。口径清楚时就直接算，只有缺少会改变结果的定义时才需要确认。下一步由你决定。
-
-想在别的项目使用时，把 `.agents/skills/datapilot` 整个文件夹复制到那个项目的 `.agents/skills/` 下，再开启新会话。要运行自带的 SQL 工具和绘图示例，可以按下面的方法安装 Python 依赖。
-
-## 跑一遍示例
-
-示例用的是自建的合成店铺数据。一笔订单可以有多条支付记录，所以先按订单合计已结算金额，再和订单表关联。六个完整周共计 96 笔履约订单，实付 1,908.75 美元。
-
-**Windows PowerShell**
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe examples/demo.py --html
-```
-
-**macOS 或 Linux**
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python examples/demo.py --html
-```
-
-示例在 Windows 和 Python 3.12 上实跑。生成后可本地打开 `runs/demo/report.html`，或先看仓库中的[英文 Markdown 样例](examples/sample/report.md)。图表旁保留了实际 SQL、查询参数和每周结果。如果想自己提问，可先用 `examples/demo.py --data-only --output runs/try` 只生成输入，再把 `runs/try/data/` 里的两个文件交给 Codex。重复运行时请换一个输出目录。
-
-![每周履约订单折线图，从首周 12 笔升至末周 22 笔](examples/sample/trend.png)
-
-## 使用范围
-
-使用你有权处理的本地数据。准备据此做决策时，请复核指标定义、数据覆盖和结果，尤其是实验和未完整观测的时段。内置 SQL 工具只读指定的 CSV 或 Parquet，并有单次查询资源限制。数据只有部分可用时，请提供获授权的摘录。宿主的 Python 和文件工具遵循宿主自身的权限。大数据或专项分析可按实际需要选择其他工具。
-
 [MIT 许可证](LICENSE)
+
+## 项目简介
+
+DataPilot 是面向 Codex 的轻量级数据分析 Skill。它通过分析指南和辅助脚本，帮助用户探索本地数据、确认指标口径、选择分析方法和复核计算结果。
+
+## 核心功能
+
+- **数据探索与质量检查**。查看 CSV、Parquet 的字段和记录数，按需检查缺失值、重复键和异常值。
+- **SQL 查询与 Python 分析**。将业务问题转成查询，处理筛选、分组聚合、多表关联和指标拆解。内置 SQL 工具对指定文件执行受限的只读查询。
+- **统计分析**。提供经营分析、漏斗、同期群留存和 A/B 实验的分析指南，附带每日留存和二元实验结果的计算脚本。
+- **图表与报告**。根据分析目标生成图表，按需交付 Markdown 或本地 HTML 报告。需要复算时，可同时保留 SQL 或 Python 代码、关键参数和结果。
+
+请使用有权处理的数据，并在据此决策前复核指标定义、数据覆盖和统计假设。内置查询工具有单次资源限制。宿主的 Python 和文件工具遵循宿主自身的权限。
+
+## 安装方法
+
+克隆仓库并在 Codex 中打开项目目录。
+
+```bash
+git clone https://github.com/layl48022-boop/DataPilot.git
+cd DataPilot
+```
+
+如需在其他项目使用，将 `.agents/skills/datapilot/` 整个目录复制到目标项目的 `.agents/skills/` 下，再在 Codex 中开启新会话。
+
+运行内置脚本或合成演示前，建议在 Python 3.12 虚拟环境中安装依赖。
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 使用示例
+
+在 Codex 中输入 `$datapilot`，并提供可读取的数据文件或路径。
+
+- **数据探索** — `$datapilot 检查 orders.csv 的缺失值和重复订单，列出异常金额及检查口径。`
+- **经营分析** — `$datapilot 使用 orders.csv 和 payments.csv，计算 2025 年 3 月 3 日至 4 月 13 日的每周履约订单数和实付金额。只统计已履约订单和已结算支付。`
+- **用户留存** — `$datapilot 用 users.csv 和 events.csv，按注册日分组计算次日及第 7 日留存。以登录为回访事件，观察期未满的结果留空。`
+- **实验分析** — `$datapilot 用 experiment.csv 比较实验组与对照组的转化率。以用户为随机化单位，按原分配分析，检查分流比例并报告两组转化率、绝对差和置信区间。`
+
+## 效果展示
+
+合成订单示例先按订单汇总已结算支付，再关联订单表。六个完整周共计 **96 笔履约订单**，实付 **1,908.75 美元**。
+
+![每周履约订单折线图，首周 12 笔，末周 22 笔](examples/sample/trend.png)
+
+[Markdown 报告](examples/sample/report.md) · [HTML 报告](examples/sample/report.html) · [每周结果](examples/sample/weekly.csv) · [SQL](examples/sample/analysis.sql) · [查询参数](examples/sample/bindings.json)
+
+在仓库根目录运行以下命令可复现报告。
+
+```bash
+python examples/demo.py --html
+```
+
+结果写入 `runs/demo/`。在本地浏览器打开 `runs/demo/report.html` 查看图表。重复运行时请通过 `--output` 指定新的输出目录。若只需生成原始示例数据供 Codex 分析，运行 `python examples/demo.py --data-only --output runs/try`，然后使用 `runs/try/data/` 下的两个 CSV 文件。
+
+## 项目结构
+
+```text
+DataPilot/
+├── .agents/skills/datapilot/
+│   ├── SKILL.md       # Skill 入口
+│   ├── references/   # 分析指南
+│   └── scripts/      # 查询与计算辅助脚本
+├── examples/          # 合成数据演示与报告样例
+├── tests/             # 自动化测试
+├── requirements.txt  # Python 依赖
+└── LICENSE
+```
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。第三方依赖说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
